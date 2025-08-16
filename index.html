@@ -1,0 +1,173 @@
+<!doctype html>
+
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Special Message for Didi</title>
+  <style>
+    :root {
+      --bg1: #ffdee9; /* pink */
+      --bg2: #b5fffc; /* mint */
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --text: #222;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Hind', 'Helvetica Neue', Arial, sans-serif;
+      color: var(--text);
+    }
+    .card {
+      width: min(92vw, 520px);
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin: 0 0 16px;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative; /* so the No button can move within this */
+      min-height: 90px;
+      padding: 10px;
+    }
+    button {
+      border: 0;
+      padding: 14px 22px;
+      font-size: 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+      transition: transform 0.08s ease, box-shadow 0.2s ease, background 0.2s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    button:active { transform: translateY(1px) scale(0.98); }
+    .btn-yes { background: #34d399; color: #08331e; font-weight: 700; }
+    .btn-no { background: #fee2e2; color: #7f1d1d; font-weight: 700; /* starts static; becomes absolute when dodging */ }
+    .btn-no.disabled { opacity: 0.6; cursor: not-allowed; pointer-events: none; }.slide { opacity: 0; transform: translateY(10px); transition: opacity .3s ease, transform .3s ease; display: none; }
+.slide.active { display: block; opacity: 1; transform: none; }
+.footer { text-align: center; font-size: .9rem; color: #444; margin-top: 10px; }
+
+.confetti { position: fixed; inset: 0; pointer-events: none; }
+
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Slide 1 -->
+    <div id="slide1" class="slide active">
+      <h1>tum mujhse gift legi ?</h1>
+      <div class="buttons" id="area1">
+        <button id="yes1" class="btn-yes">Yes</button>
+        <button id="no1" class="btn-no">No</button>
+      </div>
+    </div><!-- Slide 2 -->
+<div id="slide2" class="slide">
+  <h1>ha ab pkka ho gya fer bhi ek bar or gift legi ?</h1>
+  <div class="buttons" id="area2">
+    <button id="yes2" class="btn-yes">Yes</button>
+    <button id="no2" class="btn-no disabled" tabindex="-1" aria-disabled="true" title="Sirf YES chalega 😛">No</button>
+  </div>
+  <div class="footer">are ha No wala button kaam nahi karega 😉</div>
+</div>
+
+<!-- Slide 3 -->
+<div id="slide3" class="slide">
+  <h1>Thank you!<br>Radhe Radhe 🙏</h1>
+  <div class="footer">❤️ from your bhai nand kishor</div>
+</div>
+
+  </div><canvas id="confetti" class="confetti"></canvas>
+
+  <script>
+    function goto(id){
+      document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Make the "No" button run away on hover/tap
+    function makeTricky(noBtn, area){
+      function move(ev){
+        const areaRect = area.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+
+        // Switch to absolute positioning the first time we move
+        if (getComputedStyle(noBtn).position !== 'absolute') {
+          const relLeft = btnRect.left - areaRect.left;
+          const relTop = btnRect.top - areaRect.top;
+          noBtn.style.position = 'absolute';
+          noBtn.style.left = relLeft + 'px';
+          noBtn.style.top = relTop + 'px';
+        }
+
+        const pad = 8;
+        const maxLeft = areaRect.width - btnRect.width - pad;
+        const maxTop  = areaRect.height - btnRect.height - pad;
+        const left = Math.max(pad, Math.min(maxLeft, Math.random() * maxLeft));
+        const top  = Math.max(pad, Math.min(maxTop,  Math.random() * maxTop));
+        noBtn.style.left = left + 'px';
+        noBtn.style.top  = top + 'px';
+      }
+      noBtn.addEventListener('mouseenter', move);
+      noBtn.addEventListener('touchstart', function(e){ e.preventDefault(); move(e); }, {passive:false});
+    }
+
+    function burstConfetti(){
+      const c = document.getElementById('confetti');
+      const ctx = c.getContext('2d');
+      const pieces = [];
+      function resize(){ c.width = window.innerWidth; c.height = window.innerHeight; }
+      window.addEventListener('resize', resize); resize();
+
+      for (let i = 0; i < 90; i++) {
+        pieces.push({ x: Math.random()*c.width, y: -20 - Math.random()*c.height, r: 3+Math.random()*4, s: 1+Math.random()*2, a: Math.random()*Math.PI });
+      }
+      const start = performance.now();
+      function draw(now){
+        const t = (now - start) / 1000;
+        ctx.clearRect(0,0,c.width,c.height);
+        pieces.forEach(p => {
+          p.y += p.s * 3;
+          p.x += Math.sin(p.y/20) * 1.2;
+          p.a += 0.1;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.a);
+          ctx.fillStyle = 'hsl(' + (p.y % 360) + ',70%,60%)';
+          ctx.fillRect(-p.r, -p.r, p.r*2, p.r*2);
+          ctx.restore();
+        });
+        if (t < 2.5) requestAnimationFrame(draw); else c.remove();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const yes1 = document.getElementById('yes1');
+      const no1  = document.getElementById('no1');
+      const area1 = document.getElementById('area1');
+      makeTricky(no1, area1);
+      yes1.addEventListener('click', () => goto('slide2'));
+
+      const yes2 = document.getElementById('yes2');
+      yes2.addEventListener('click', () => { goto('slide3'); burstConfetti(); });
+    });
+  </script></body>
+</html>
